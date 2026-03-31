@@ -1,0 +1,542 @@
+[
+    {
+        "id": 1,
+        "name": "Stylish Cotton Blend Casual Shirt",
+        "price": 495.0,
+        "category": "clothes",
+        "gender": "mens",
+        "image": "/api/uploads/1774942551_41bEGfPRNcL.jpg",
+        "description": "DEELMO Men\u2019s Stylish Cotton Blend Casual Shirt || Full Sleeve Button-Down Shirt with Dual Flap Pockets || Comfortable Breathable Fabric || Perfect for Casual Office and Outing Wear",
+        "sizes": [
+            "S",
+            "M",
+            "XL"
+        ],
+        "colors": [],
+        "stock": 0
+    },
+    {
+        "id": 2,
+        "name": "T-Shirt for Men Zip Neck",
+        "price": 399.0,
+        "category": "clothes",
+        "gender": "mens",
+        "image": "/api/uploads/1774942694_51MZ55vbGaL.jpg",
+        "description": "T-Shirt for Men Zip Neck Texture Self Design Cotton Blend Mens Tshirts",
+        "sizes": [
+            "S",
+            "M",
+            "L"
+        ],
+        "colors": [],
+        "stock": 99
+    },
+    {
+        "id": 3,
+        "name": "Lymio Cargo for Men",
+        "price": 799.0,
+        "category": "clothes",
+        "gender": "mens",
+        "image": "/api/uploads/1774943344_61rDps9DkL._SY879_.jpg",
+        "description": "Lymio Cargo for Men || Cotton Cargo Pant || Drawstring Waist Pant",
+        "sizes": [
+            "28",
+            "30",
+            "32",
+            "34",
+            "36"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 4,
+        "name": "Leriya Fashion Shirt for Man",
+        "price": 599.0,
+        "category": "clothes",
+        "gender": "mens",
+        "image": "/api/uploads/1774942972_811ctHR7gaL._SY879_.jpg",
+        "description": "Leriya Fashion Shirt for Man | Mens Casual Shirts | Shirt for Man| Shirts for Mens Stylish |Half Sleeve Button Down Textured Summer Wear",
+        "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 5,
+        "name": "Zombom Cotton Polyester",
+        "price": 699.0,
+        "category": "clothes",
+        "gender": "mens",
+        "image": "/api/uploads/1774943119_71nEy2iSx-L._SY879_.jpg",
+        "description": "Zombom Cotton Polyester Blend Solid Casual Regular Fit Mandarin/Chinese Collor Short Kurta for Men",
+        "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 6,
+        "name": "BULLMER Trendy Half Sleeve Oversized Cotton",
+        "price": 399.0,
+        "category": "clothes",
+        "gender": "mens",
+        "image": "/api/uploads/1774943217_61URekXr2iL._SY879_.jpg",
+        "description": "BULLMER Trendy Half Sleeve Oversized Cotton Blend Crew Neck Tshirt for Men",
+        "sizes": [
+            "S",
+            "L",
+            "M",
+            "XL"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 7,
+        "name": "KOTTY Mens Regular Fit",
+        "price": 899.0,
+        "category": "clothes",
+        "gender": "mens",
+        "image": "/api/uploads/1774943314_61dFcpPdJkL._SY879_.jpg",
+        "description": "KOTTY Mens Regular Fit|Classic Design with Stylish Look |Day Comfort|Mide Rise Strachable Jeans",
+        "sizes": [
+            "28",
+            "30",
+            "32",
+            "34"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 8,
+        "name": "KLOSIA Women's Rayon Printed Anarkali Kurta",
+        "price": 1199.0,
+        "category": "clothes",
+        "gender": "womens",
+        "image": "/api/uploads/1774943477_71I53evweVL._SY879_.jpg",
+        "description": "KLOSIA Women's Rayon Printed Anarkali Kurta and Pant with Dupatta Set",
+        "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 9,
+        "name": "ANNI DESIGNER Women's Ethnic Co-Ord Set |",
+        "price": 1299.0,
+        "category": "clothes",
+        "gender": "womens",
+        "image": "/api/uploads/1774943571_51yquppLtaL._SX679_.jpg",
+        "description": "ANNI DESIGNER Women's Ethnic Co-Ord Set | Kurta Pant Set | Kurta Palazzo Set | Stylish Cotton Suit Set for Women, Festival Co-ord Set",
+        "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL"
+        ],
+        "colors": [],
+        "stock": 99
+    },
+    {
+        "id": 10,
+        "name": "Symbol Premium Women's Wide Leg 4-Way Stretch Formal Trousers",
+        "price": 899.0,
+        "category": "clothes",
+        "gender": "womens",
+        "image": "/api/uploads/1774943802_613XtOzSQkL._SY879_.jpg",
+        "description": "Symbol Premium Women's Wide Leg 4-Way Stretch Formal Trousers (Flexi-Waist | Easy Care | Desk-to-Dinner) (Available in Plus Sizes)",
+        "sizes": [
+            "28",
+            "30",
+            "32",
+            "34"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 11,
+        "name": "LITZO Women Shirt",
+        "price": 599.0,
+        "category": "clothes",
+        "gender": "womens",
+        "image": "/api/uploads/1774943741_51k15v5Jw4L._SY879_.jpg",
+        "description": "LITZO Women Shirt || Shirt for Woman || Top for Women",
+        "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 12,
+        "name": "Q - RIOUS Women's Wide Leg Drawstring",
+        "price": 799.0,
+        "category": "clothes",
+        "gender": "womens",
+        "image": "/api/uploads/1774943895_51YenVcRP0L._SY879_.jpg",
+        "description": "Q - RIOUS Women's Wide Leg Drawstring Relaxed Fit Trouser",
+        "sizes": [
+            "28",
+            "30",
+            "32",
+            "34"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 13,
+        "name": "Leriya Fashion Co-ord Set for Women",
+        "price": 599.0,
+        "category": "clothes",
+        "gender": "womens",
+        "image": "/api/uploads/1774943993_617qSKFrUEL._SY879_.jpg",
+        "description": "Leriya Fashion Co-ord Set for Women Stylish | Summer Night Suit For Women | Paisley Printed Pyjama Set For Woman Travel Beach & Holiday Look | Trendy Top & Shorts for Summer Days Vacation",
+        "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 14,
+        "name": "London Hills Women's Relaxed Fit High Rise Jeans",
+        "price": 699.0,
+        "category": "clothes",
+        "gender": "womens",
+        "image": "/api/uploads/1774944104_81nFk17uzHL._SY879_.jpg",
+        "description": "London Hills Women's Relaxed Fit High Rise Jeans || Woman Jean's || Women Baggy Jeans || Jean's for Womens || Loose Jean for Women's || Oversized Woman baggy",
+        "sizes": [
+            "30",
+            "32",
+            "34",
+            "36"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 15,
+        "name": "ANNI DESIGNER Women's Cotton Printed Maroon Hand-Print Kurta Set",
+        "price": 1299.0,
+        "category": "clothes",
+        "gender": "womens",
+        "image": "/api/uploads/1774944207_51fz-fVBi6L._SY879_.jpg",
+        "description": "ANNI DESIGNER Women's Cotton Printed Maroon Hand-Print Kurta Set|A-Line Kurta With Palazzo|Co-Ord Set|Ethnic & Stylish Two Piece Dress|Casual & Office Wear Coord Set",
+        "sizes": [
+            "S",
+            "M",
+            "L",
+            "XL",
+            "2XL"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 16,
+        "name": "SMOWKLY Casual Trousers",
+        "price": 999.0,
+        "category": "clothes",
+        "gender": "mens",
+        "image": "/api/uploads/1774944402_51Ywz814E3L._SY879_.jpg",
+        "description": "Men\u2019s Regular Fit Straight Pants |Comfortable Stylish Trousers for Men |Soft Fabric Chinos for Everyday Wear, Travel & Office |Linen Cotton Bottom Wear",
+        "sizes": [
+            "28",
+            "34",
+            "36"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 17,
+        "name": "Cruiser Mens 2533 Sneaker",
+        "price": 1299.0,
+        "category": "shoes",
+        "gender": "mens",
+        "image": "/api/uploads/1774944525_71cebu0z8kL._AC_UL640_FMwebp_QL65_.webp",
+        "description": "Lightweight & Comfortable | Stylish Lace-Up Casual Footwear with Cushioned Insole | Perfect for Versatile Outfits (2533)",
+        "sizes": [
+            "7",
+            "8",
+            "9"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 18,
+        "name": "Cruiser Mens Sneaker",
+        "price": 989.0,
+        "category": "shoes",
+        "gender": "mens",
+        "image": "/api/uploads/1774944591_71L5QZe-auL._SY695_.jpg",
+        "description": "Comfort & Style with Soft Cushioned Insole | Trendy Lace-Up Design for Casual Outfits (2606)",
+        "sizes": [
+            "8",
+            "9",
+            "10"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 19,
+        "name": "ASIAN Running Shoes",
+        "price": 599.0,
+        "category": "shoes",
+        "gender": "mens",
+        "image": "/api/uploads/1774944639_61utX8kBDlL._SY695_.jpg",
+        "description": "ASIAN Men's Wonder-13 Sports Running Shoes",
+        "sizes": [
+            "7",
+            "8",
+            "9",
+            "10"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 20,
+        "name": "Adidas Running Shoe",
+        "price": 1899.0,
+        "category": "shoes",
+        "gender": "mens",
+        "image": "/api/uploads/1774944705_81XmlwOysHL._SY695_.jpg",
+        "description": "adidas Men Drogo M Running Shoe",
+        "sizes": [
+            "7",
+            "8",
+            "9",
+            "10"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 21,
+        "name": "Reebok Men's Running Shoes",
+        "price": 1899.0,
+        "category": "shoes",
+        "gender": "mens",
+        "image": "/api/uploads/1774944752_51Pu2MZJqtL._SY695_.jpg",
+        "description": "Reebok Men's Running Shoes - Stride Runner - Lightweight Training Shoes for Gym, Running and Fitness",
+        "sizes": [
+            "7",
+            "8",
+            "9",
+            "10"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 22,
+        "name": "Centrino Loafers",
+        "price": 689.0,
+        "category": "shoes",
+        "gender": "mens",
+        "image": "/api/uploads/1774944783_71I8S-yPGL._SY695_.jpg",
+        "description": "Casual Shoes for Men | Soft Cushioned Insole| Moccasins | Lighweight Shoes (3392)",
+        "sizes": [
+            "7",
+            "8",
+            "9",
+            "10"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 23,
+        "name": "U.S. Polo ASSN. Mens Abor 3.0 Sneaker",
+        "price": 1799.0,
+        "category": "shoes",
+        "gender": "mens",
+        "image": "/api/uploads/1774944812_71TCP-Tq2VL._SY695_.jpg",
+        "description": "U.S. Polo ASSN. Mens Abor 3.0 Sneaker",
+        "sizes": [
+            "7",
+            "8",
+            "9"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 24,
+        "name": "Bata Men's Lace-up Formal Shoes",
+        "price": 699.0,
+        "category": "shoes",
+        "gender": "mens",
+        "image": "/api/uploads/1774944841_71rYxtbE8SS._SX695_.jpg",
+        "description": "Bata Men's Lace-up Formal Shoes",
+        "sizes": [
+            "7",
+            "8",
+            "9"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 25,
+        "name": "ASIAN Women PARADISE-12",
+        "price": 799.0,
+        "category": "shoes",
+        "gender": "womens",
+        "image": "/api/uploads/1774944891_818rLYfMb3L._SY695_.jpg",
+        "description": "Casual Mid Top Sneakers,Stylish and Trendy Shoes with Laces for Women and Girls",
+        "sizes": [
+            "7",
+            "8",
+            "9",
+            "10"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 26,
+        "name": "YOHO Knitted Slip-Ons",
+        "price": 1799.0,
+        "category": "shoes",
+        "gender": "womens",
+        "image": "/api/uploads/1774944950_61YmqMAybaL._SY695_.jpg",
+        "description": "Lightweight, Stylish & Casual Without Lace Sneakers for Woman | Extra Soft Insole & Shock Absorbing, Walking Loafer Shoes for Ladies SOS-114",
+        "sizes": [
+            "6",
+            "7",
+            "8"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 27,
+        "name": "Skechers Women Summits Sneakers",
+        "price": 1889.0,
+        "category": "shoes",
+        "gender": "womens",
+        "image": "/api/uploads/1774944985_812vmmHIwvL._SY695_.jpg",
+        "description": "Skechers Women Summits Sneakers",
+        "sizes": [
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 28,
+        "name": "Skechers Women Summits Sneakers",
+        "price": 1899.0,
+        "category": "shoes",
+        "gender": "womens",
+        "image": "/api/uploads/1774945020_81nMxUcy6EL._SY695_.jpg",
+        "description": "Skechers Women Summits Sneakers",
+        "sizes": [
+            "7",
+            "8",
+            "9",
+            "10"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 29,
+        "name": "Puma Women's Suede",
+        "price": 1599.0,
+        "category": "shoes",
+        "gender": "womens",
+        "image": "/api/uploads/1774945064_51-CObvtVsL._SY695_.jpg",
+        "description": "Platform Lunalux Wn S Sneakers",
+        "sizes": [
+            "6",
+            "7",
+            "8",
+            "9",
+            "10"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 30,
+        "name": "Sparx Womens Sx0167l Sneaker",
+        "price": 689.0,
+        "category": "shoes",
+        "gender": "womens",
+        "image": "/api/uploads/1774945097_81hcU5wAyuL._SX695_.jpg",
+        "description": "Sparx Womens Sx0167l Sneaker",
+        "sizes": [
+            "7",
+            "8"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 31,
+        "name": "Campus Women's JUJUBEE Sneakers",
+        "price": 1789.0,
+        "category": "shoes",
+        "gender": "womens",
+        "image": "/api/uploads/1774945129_61--PavsosL._SY695_.jpg",
+        "description": "Campus Women's JUJUBEE Sneakers",
+        "sizes": [
+            "6",
+            "7",
+            "8",
+            "9"
+        ],
+        "colors": [],
+        "stock": 100
+    },
+    {
+        "id": 32,
+        "name": "U.S. Polo Assn. Womens 1fd-cordela 3.0 Sneaker",
+        "price": 2399.0,
+        "category": "shoes",
+        "gender": "womens",
+        "image": "/api/uploads/1774945165_719C2xCzNIL._SY695_.jpg",
+        "description": "U.S. Polo Assn. Womens 1fd-cordela 3.0 Sneaker",
+        "sizes": [
+            "6",
+            "7",
+            "8",
+            "10"
+        ],
+        "colors": [],
+        "stock": 100
+    }
+]
