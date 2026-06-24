@@ -69,25 +69,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const login = async (email: string, password: string) => {
-    try {
-      const response = await fetch(`${API_BASE}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Login failed");
-      }
-
-      const data = await response.json();
-      setToken(data.token);
-      setUser(data.user);
-      localStorage.setItem("auth_token", data.token);
-    } catch (error) {
-      throw error;
+    const response = await fetch(`${API_BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || "Login failed");
     }
+    const data = await response.json();
+    setToken(data.token);
+    setUser(data.user);
+    localStorage.setItem("auth_token", data.token);
   };
 
   const signup = async (
@@ -98,32 +92,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     lastName?: string,
     mobile?: string
   ) => {
-    try {
-      const response = await fetch(`${API_BASE}/api/auth/signup`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username,
-          email,
-          password,
-          first_name: firstName,
-          last_name: lastName,
-          phone: mobile,
-        }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Signup failed");
-      }
-
-      const data = await response.json();
-      setToken(data.token);
-      setUser(data.user);
-      localStorage.setItem("auth_token", data.token);
-    } catch (error) {
-      throw error;
+    const response = await fetch(`${API_BASE}/api/auth/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username,
+        email,
+        password,
+        first_name: firstName,
+        last_name: lastName,
+        phone: mobile,
+      }),
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || "Signup failed");
     }
+    const data = await response.json();
+    setToken(data.token);
+    setUser(data.user);
+    localStorage.setItem("auth_token", data.token);
   };
 
   const logout = () => {
@@ -134,51 +122,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateProfile = async (updates: Partial<User>) => {
     if (!token) throw new Error("Not authenticated");
-
-    try {
-      const response = await fetch(`${API_BASE}/api/auth/profile`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(updates),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Profile update failed");
-      }
-
-      const data = await response.json();
-      setUser(data.data);
-    } catch (error) {
-      throw error;
+    const response = await fetch(`${API_BASE}/api/auth/profile`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(updates),
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || "Profile update failed");
     }
+    const data = await response.json();
+    setUser(data.data);
   };
 
   const changePassword = async (currentPassword: string, newPassword: string) => {
     if (!token) throw new Error("Not authenticated");
-
-    try {
-      const response = await fetch(`${API_BASE}/api/auth/change-password`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          current_password: currentPassword,
-          new_password: newPassword,
-        }),
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Password change failed");
-      }
-    } catch (error) {
-      throw error;
+    const response = await fetch(`${API_BASE}/api/auth/change-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        current_password: currentPassword,
+        new_password: newPassword,
+      }),
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || "Password change failed");
     }
   };
 

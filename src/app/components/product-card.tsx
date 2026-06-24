@@ -1,5 +1,5 @@
 import { ShoppingCart, Zap } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../context/auth-context";
 import { Product, useCart } from "../context/cart-context";
@@ -10,30 +10,32 @@ interface ProductCardProps {
   product: Product;
 }
 
-// Global toast container — renders once at top level via portal-like approach
-let toastTimeout: ReturnType<typeof setTimeout>;
-const toastListeners: Array<(msg: string, img: string) => void> = [];
+type ToastHandler = (msg: string, img: string) => void;
+
+// Module-level event emitter — single listener slot, no memory leak
+let _toastHandler: ToastHandler | null = null;
+
 export function triggerCartToast(msg: string, img: string) {
-  toastListeners.forEach((fn) => fn(msg, img));
+  _toastHandler?.(msg, img);
 }
 
 export function CartToast() {
   const [toast, setToast] = useState<{ msg: string; img: string } | null>(null);
   const [visible, setVisible] = useState(false);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
-  useState(() => {
-    const handler = (msg: string, img: string) => {
+  useEffect(() => {
+    _toastHandler = (msg, img) => {
       setToast({ msg, img });
       setVisible(true);
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => setVisible(false), 2200);
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => setVisible(false), 2200);
     };
-    toastListeners.push(handler);
     return () => {
-      const idx = toastListeners.indexOf(handler);
-      if (idx > -1) toastListeners.splice(idx, 1);
+      _toastHandler = null;
+      clearTimeout(timeoutRef.current);
     };
-  });
+  }, []);
 
   if (!toast) return null;
 

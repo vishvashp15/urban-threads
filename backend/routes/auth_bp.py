@@ -238,12 +238,10 @@ def forgot_password():
     user.reset_token = reset_token
     db.session.commit()
 
-    # In production: send email with reset link
-    # For now return token directly (replace with email service)
+    # TODO: integrate an email service to send the reset link
     return jsonify({
         'success': True,
-        'message': 'Password reset link sent to your email.',
-        'reset_token': reset_token  # Remove this in production
+        'message': 'If this email exists, a reset link has been sent.',
     }), 200
 
 @auth_bp.route('/reset-password', methods=['POST'])
