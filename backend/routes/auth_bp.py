@@ -2,6 +2,7 @@ from flask import Blueprint, request, jsonify
 from models import db, User
 from auth import generate_token, token_required
 import re
+import secrets
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
 
@@ -38,6 +39,11 @@ def signup():
     password = data.get('password')
     first_name = data.get('first_name', '').strip()
     last_name = data.get('last_name', '').strip()
+    phone = data.get('phone', '').strip()
+
+    # Validate phone
+    if phone and not re.match(r'^[0-9]{10}$', phone):
+        return jsonify({'error': 'Mobile number must be exactly 10 digits'}), 400
     
     # Validate username
     if len(username) < 3:
@@ -71,7 +77,8 @@ def signup():
             username=username,
             email=email,
             first_name=first_name,
-            last_name=last_name
+            last_name=last_name,
+            phone=phone
         )
         user.set_password(password)
         
@@ -212,3 +219,56 @@ def logout(user):
         'success': True,
         'message': 'Logout successful'
     }), 200
+
+@auth_bp.route('/forgot-password', methods=['POST'])
+def forgot_password():
+    """Send password reset token if email exists."""
+    data = request.get_json()
+    email = data.get('email', '').strip().lower()
+
+    if not email or not validate_email(email):
+        return jsonify({'error': 'Valid email is required'}), 400
+
+    user = User.query.filter_by(email=email).first()
+    # Always return success to prevent email enumeration
+    if not user:
+        return jsonify({'success': True, 'message': 'If this email exists, a reset link has been sent.'}), 200
+
+    reset_token = secrets.token_urlsafe(32)
+    user.reset_token = reset_token
+    db.session.commit()
+
+    # In production: send email with reset link
+    # For now return token directly (replace with email service)
+    return jsonify({
+        'success': True,
+        'message': 'Password reset link sent to your email.',
+        'reset_token': reset_token  # Remove this in production
+    }), 200
+
+@auth_bp.route('/reset-password', methods=['POST'])
+def reset_password():
+    """Reset password using token."""
+    data = request.get_json()
+    token = data.get('token', '').strip()
+    new_password = data.get('new_password', '')
+
+    if not token or not new_password:
+        return jsonify({'error': 'Token and new password are required'}), 400
+
+    is_valid, message = validate_password(new_password)
+    if not is_valid:
+        return jsonify({'error': message}), 400
+
+    user = User.query.filter_by(reset_token=token).first()
+    if not user:
+        return jsonify({'error': 'Invalid or expired reset token'}), 400
+
+    try:
+        user.set_password(new_password)
+        user.reset_token = None
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'Password reset successfully'}), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500

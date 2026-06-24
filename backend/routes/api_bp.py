@@ -1,5 +1,5 @@
 from flask import Blueprint, request, jsonify
-from models import db, Product, Order, OrderItem
+from models import db, Product, Order, OrderItem, ContactMessage, ReturnRequest, Review
 
 bp = Blueprint('api', __name__, url_prefix='/api')
 
@@ -83,6 +83,7 @@ def create_order():
             shipping_state=data['shipping_state'],
             shipping_postal_code=data['shipping_postal_code'],
             shipping_country=data['shipping_country'],
+            payment_method=data.get('payment_method', 'N/A')
         )
         
         # Add order items
@@ -153,9 +154,11 @@ def update_order(order_id):
     data = request.get_json()
     
     if 'status' in data:
-        valid_statuses = ['pending', 'confirmed', 'shipped', 'delivered']
+        valid_statuses = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled']
         if data['status'] not in valid_statuses:
             return jsonify({'error': f'Invalid status. Must be one of: {", ".join(valid_statuses)}'}), 400
+        if order.status in ['shipped', 'delivered'] and data['status'] == 'cancelled':
+            return jsonify({'error': 'Cannot cancel an order that has already been shipped or delivered'}), 400
         order.status = data['status']
     
     try:
@@ -168,6 +171,47 @@ def update_order(order_id):
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
+
+@bp.route('/orders/<int:order_id>/cancel', methods=['POST'])
+def cancel_order(order_id):
+    """Cancel an order and restock items (if eligible)."""
+    order = Order.query.get(order_id)
+
+    if not order:
+        return jsonify({'error': 'Order not found'}), 404
+
+    if order.status in ['cancelled', 'shipped', 'delivered']:
+        return jsonify({'error': f'Cannot cancel order with status "{order.status}"'}), 400
+
+    try:
+        # Restock products for cancelled orders
+        for item in order.items:
+            product = Product.query.get(item.product_id)
+            if product is not None and isinstance(product.stock, int):
+                product.stock += item.quantity
+
+        order.status = 'cancelled'
+        db.session.commit()
+
+        return jsonify({
+            'success': True,
+            'message': 'Order cancelled successfully',
+            'data': order.to_dict()
+        }), 200
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+@bp.route('/users', methods=['GET'])
+def get_all_users():
+    """Get all users (admin endpoint)."""
+    from models import User
+    users = User.query.order_by(User.created_at.desc()).all()
+    return jsonify({
+        'success': True,
+        'count': len(users),
+        'data': [u.to_dict(include_email=True) for u in users]
+    }), 200
 
 @bp.route('/orders', methods=['GET'])
 def get_all_orders():
@@ -184,6 +228,224 @@ def get_all_orders():
         'success': True,
         'count': len(orders),
         'data': [order.to_dict() for order in orders]
+    }), 200
+
+# ============ REVIEWS ============
+
+@bp.route('/products/<int:product_id>/reviews', methods=['GET'])
+def get_reviews(product_id):
+    reviews = Review.query.filter_by(product_id=product_id).order_by(Review.created_at.desc()).all()
+    total = len(reviews)
+    avg = round(sum(r.rating for r in reviews) / total, 1) if total else 0
+    dist = {str(i): sum(1 for r in reviews if r.rating == i) for i in range(1, 6)}
+    return jsonify({
+        'success': True,
+        'data': [r.to_dict() for r in reviews],
+        'summary': {'total': total, 'average': avg, 'distribution': dist}
+    }), 200
+
+@bp.route('/products/<int:product_id>/reviews', methods=['POST'])
+def add_review(product_id):
+    product = Product.query.get(product_id)
+    if not product:
+        return jsonify({'error': 'Product not found'}), 404
+
+    # Support both JSON and multipart/form-data
+    if request.content_type and 'multipart' in request.content_type:
+        data = request.form
+        username = data.get('username', '').strip()
+        rating   = data.get('rating')
+        title    = data.get('title', '').strip()
+        body     = data.get('body', '').strip()
+        user_id  = data.get('user_id')
+        verified = data.get('verified_purchase', 'false') == 'true'
+    else:
+        data = request.get_json() or {}
+        username = str(data.get('username', '')).strip()
+        rating   = data.get('rating')
+        title    = str(data.get('title', '')).strip()
+        body     = str(data.get('body', '')).strip()
+        user_id  = data.get('user_id')
+        verified = bool(data.get('verified_purchase', False))
+
+    if not username: return jsonify({'error': 'Missing field: username'}), 400
+    if not rating:   return jsonify({'error': 'Missing field: rating'}), 400
+    if not title:    return jsonify({'error': 'Missing field: title'}), 400
+    if not body:     return jsonify({'error': 'Missing field: body'}), 400
+
+    rating = int(rating)
+    if not 1 <= rating <= 5:
+        return jsonify({'error': 'Rating must be 1-5'}), 400
+
+    # Handle image uploads
+    from flask import current_app
+    from werkzeug.utils import secure_filename
+    import os, time
+    image_urls = []
+    files = request.files.getlist('images')
+    for f in files[:5]:  # max 5 images
+        if f and f.filename:
+            fname = secure_filename(f.filename)
+            unique = f"{int(time.time() * 1000)}_{fname}"
+            path = os.path.join(current_app.config['UPLOAD_FOLDER'], unique)
+            f.save(path)
+            image_urls.append(f"/api/uploads/{unique}")
+
+    try:
+        review = Review(
+            product_id=product_id,
+            user_id=int(user_id) if user_id else None,
+            username=username,
+            rating=rating,
+            title=title,
+            body=body,
+            verified_purchase=verified,
+            images=image_urls,
+        )
+        db.session.add(review)
+        db.session.commit()
+        return jsonify({'success': True, 'data': review.to_dict()}), 201
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+@bp.route('/reviews/<int:review_id>/helpful', methods=['PUT'])
+def mark_helpful(review_id):
+    review = Review.query.get(review_id)
+    if not review:
+        return jsonify({'error': 'Not found'}), 404
+    review.helpful_count += 1
+    db.session.commit()
+    return jsonify({'success': True, 'helpful_count': review.helpful_count}), 200
+
+@bp.route('/reviews/<int:review_id>', methods=['DELETE'])
+def delete_review(review_id):
+    review = Review.query.get(review_id)
+    if not review:
+        return jsonify({'error': 'Not found'}), 404
+    db.session.delete(review)
+    db.session.commit()
+    return jsonify({'success': True}), 200
+
+# ============ CONTACT US ============
+
+@bp.route('/contact', methods=['POST'])
+def submit_contact():
+    data = request.get_json()
+    required = ['name', 'email', 'subject', 'message']
+    for field in required:
+        if not data.get(field):
+            return jsonify({'error': f'Missing field: {field}'}), 400
+    try:
+        msg = ContactMessage(
+            name=data['name'].strip(),
+            email=data['email'].strip().lower(),
+            subject=data['subject'].strip(),
+            message=data['message'].strip(),
+        )
+        db.session.add(msg)
+        db.session.commit()
+        return jsonify({'success': True, 'message': 'Message sent successfully'}), 201
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+@bp.route('/contact', methods=['GET'])
+def get_contacts():
+    msgs = ContactMessage.query.order_by(ContactMessage.created_at.desc()).all()
+    return jsonify({'success': True, 'data': [m.to_dict() for m in msgs]}), 200
+
+@bp.route('/contact/<int:msg_id>/read', methods=['PUT'])
+def mark_contact_read(msg_id):
+    msg = ContactMessage.query.get(msg_id)
+    if not msg:
+        return jsonify({'error': 'Not found'}), 404
+    msg.is_read = True
+    db.session.commit()
+    return jsonify({'success': True}), 200
+
+@bp.route('/contact/<int:msg_id>', methods=['DELETE'])
+def delete_contact(msg_id):
+    msg = ContactMessage.query.get(msg_id)
+    if not msg:
+        return jsonify({'error': 'Not found'}), 404
+    db.session.delete(msg)
+    db.session.commit()
+    return jsonify({'success': True}), 200
+
+# ============ RETURN & REFUND ============
+
+@bp.route('/returns', methods=['POST'])
+def submit_return():
+    data = request.get_json()
+    if not data.get('order_id') or not data.get('reason') or not data.get('customer_email'):
+        return jsonify({'error': 'Missing required fields'}), 400
+    order = Order.query.get(data['order_id'])
+    if not order or order.status != 'delivered':
+        return jsonify({'error': 'Order not eligible for return'}), 400
+    existing = ReturnRequest.query.filter_by(order_id=data['order_id']).first()
+    if existing:
+        return jsonify({'error': 'Return request already submitted for this order'}), 400
+    try:
+        rr = ReturnRequest(
+            order_id=data['order_id'],
+            customer_email=data['customer_email'],
+            reason=data['reason'],
+        )
+        db.session.add(rr)
+        db.session.commit()
+        return jsonify({'success': True, 'data': rr.to_dict()}), 201
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'error': str(e)}), 500
+
+@bp.route('/returns', methods=['GET'])
+def get_returns():
+    email = request.args.get('email')
+    query = ReturnRequest.query
+    if email:
+        query = query.filter_by(customer_email=email)
+    returns = query.order_by(ReturnRequest.created_at.desc()).all()
+    return jsonify({'success': True, 'data': [r.to_dict() for r in returns]}), 200
+
+@bp.route('/returns/<int:return_id>', methods=['PUT'])
+def update_return(return_id):
+    rr = ReturnRequest.query.get(return_id)
+    if not rr:
+        return jsonify({'error': 'Not found'}), 404
+    data = request.get_json()
+    if data.get('status') in ['pending', 'approved', 'rejected']:
+        old_status = rr.status
+        rr.status = data['status']
+        # Mark as unread for user when admin changes status
+        if old_status != rr.status:
+            rr.user_read = False
+    db.session.commit()
+    return jsonify({'success': True, 'data': rr.to_dict()}), 200
+
+@bp.route('/returns/<int:return_id>/read', methods=['PUT'])
+def mark_return_read(return_id):
+    rr = ReturnRequest.query.get(return_id)
+    if not rr:
+        return jsonify({'error': 'Not found'}), 404
+    rr.user_read = True
+    db.session.commit()
+    return jsonify({'success': True}), 200
+
+@bp.route('/notifications', methods=['GET'])
+def get_notifications():
+    """Returns counts for admin notification badge."""
+    pending_orders = Order.query.filter_by(status='pending').count()
+    unread_contacts = ContactMessage.query.filter_by(is_read=False).count()
+    pending_returns = ReturnRequest.query.filter_by(status='pending').count()
+    return jsonify({
+        'success': True,
+        'data': {
+            'pending_orders': pending_orders,
+            'unread_contacts': unread_contacts,
+            'pending_returns': pending_returns,
+            'total': pending_orders + unread_contacts + pending_returns,
+        }
     }), 200
 
 # ============ ADMIN / PRODUCTS MANAGEMENT ============
@@ -250,7 +512,9 @@ def create_product():
             description=str(data['description']).strip(),
             sizes=sizes,
             colors=colors,
-            stock=stock
+            stock=stock,
+            offer_percent=int(data.get('offer_percent', 0) or 0),
+            offer_label=str(data.get('offer_label', '') or '').strip(),
         )
         
         db.session.add(product)
@@ -316,6 +580,10 @@ def update_product(product_id):
             product.colors = colors
         if 'stock' in data:
             product.stock = int(data['stock'])
+        if 'offer_percent' in data:
+            product.offer_percent = int(data.get('offer_percent') or 0)
+        if 'offer_label' in data:
+            product.offer_label = str(data.get('offer_label') or '').strip()
         
         db.session.commit()
         

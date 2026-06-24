@@ -25,6 +25,56 @@ def create_app(config_name=None):
     # Create database tables
     with app.app_context():
         db.create_all()
+
+        # Ensure schema upgrades for existing databases (SQLite ALTER TABLE for backward compatibility)
+        from sqlalchemy import inspect
+
+        inspector = inspect(db.engine)
+        from sqlalchemy import text
+
+        if 'orders' in inspector.get_table_names():
+            existing_columns = [col['name'] for col in inspector.get_columns('orders')]
+
+            if 'payment_method' not in existing_columns:
+                db.session.execute(text('ALTER TABLE orders ADD COLUMN payment_method VARCHAR(50)'))
+                db.session.commit()
+
+            if 'status' not in existing_columns:
+                db.session.execute(text("ALTER TABLE orders ADD COLUMN status VARCHAR(50) DEFAULT 'pending'"))
+                db.session.commit()
+
+        # Migrate users table
+        if 'users' in inspector.get_table_names():
+            user_cols = [col['name'] for col in inspector.get_columns('users')]
+            if 'reset_token' not in user_cols:
+                db.session.execute(text('ALTER TABLE users ADD COLUMN reset_token VARCHAR(100)'))
+                db.session.commit()
+
+        # Migrate reviews table — add images column if missing
+        if 'reviews' in inspector.get_table_names():
+            rev_cols = [col['name'] for col in inspector.get_columns('reviews')]
+            if 'images' not in rev_cols:
+                db.session.execute(text("ALTER TABLE reviews ADD COLUMN images JSON DEFAULT '[]'"))
+                db.session.commit()
+        if 'products' in inspector.get_table_names():
+            prod_cols = [col['name'] for col in inspector.get_columns('products')]
+            if 'offer_percent' not in prod_cols:
+                db.session.execute(text('ALTER TABLE products ADD COLUMN offer_percent INTEGER DEFAULT 0'))
+                db.session.commit()
+            if 'offer_label' not in prod_cols:
+                db.session.execute(text("ALTER TABLE products ADD COLUMN offer_label VARCHAR(100) DEFAULT ''"))
+                db.session.commit()
+
+        # Create return_requests table if missing (for existing databases)
+        db.create_all()
+
+        # Add user_read column to return_requests if missing
+        if 'return_requests' in inspector.get_table_names():
+            rr_cols = [col['name'] for col in inspector.get_columns('return_requests')]
+            if 'user_read' not in rr_cols:
+                db.session.execute(text('ALTER TABLE return_requests ADD COLUMN user_read BOOLEAN DEFAULT 1'))
+                db.session.commit()
+
         # NOTE: product seeding disabled to keep database empty until admin adds products
         # from utils import initialize_products
         # initialize_products()

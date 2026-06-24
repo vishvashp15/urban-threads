@@ -21,6 +21,7 @@ class User(db.Model):
     postal_code = db.Column(db.String(20))
     country = db.Column(db.String(100))
     is_active = db.Column(db.Boolean, default=True)
+    reset_token = db.Column(db.String(100), nullable=True)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -73,6 +74,8 @@ class Product(db.Model):
     sizes = db.Column(db.JSON, nullable=False)  # Array of sizes
     colors = db.Column(db.JSON, nullable=False)  # Array of colors
     stock = db.Column(db.Integer, default=100)
+    offer_percent = db.Column(db.Integer, default=0)
+    offer_label = db.Column(db.String(100), default='')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -92,6 +95,8 @@ class Product(db.Model):
             'sizes': self.sizes,
             'colors': self.colors,
             'stock': self.stock,
+            'offer_percent': self.offer_percent or 0,
+            'offer_label': self.offer_label or '',
         }
 
 class Order(db.Model):
@@ -113,7 +118,8 @@ class Order(db.Model):
     
     # Order details
     total_amount = db.Column(db.Float, nullable=False)
-    status = db.Column(db.String(50), default='pending')  # pending, confirmed, shipped, delivered
+    payment_method = db.Column(db.String(50), nullable=True)
+    status = db.Column(db.String(50), default='pending')  # pending, confirmed, shipped, delivered, cancelled
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
@@ -133,10 +139,99 @@ class Order(db.Model):
             'shipping_postal_code': self.shipping_postal_code,
             'shipping_country': self.shipping_country,
             'total_amount': self.total_amount,
+            'payment_method': self.payment_method,
             'status': self.status,
             'items': [item.to_dict() for item in self.items],
             'created_at': self.created_at.isoformat(),
             'updated_at': self.updated_at.isoformat(),
+        }
+
+class ReturnRequest(db.Model):
+    """Return & Refund requests from customers."""
+    __tablename__ = 'return_requests'
+
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, db.ForeignKey('orders.id'), nullable=False)
+    customer_email = db.Column(db.String(255), nullable=False)
+    reason = db.Column(db.String(100), nullable=False)
+    status = db.Column(db.String(50), default='pending')  # pending, approved, rejected
+    user_read = db.Column(db.Boolean, default=True)  # False = user has unread status update
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    order = db.relationship('Order', backref='return_requests')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'order_id': self.order_id,
+            'customer_email': self.customer_email,
+            'reason': self.reason,
+            'status': self.status,
+            'user_read': self.user_read,
+            'created_at': self.created_at.isoformat(),
+            'order': {
+                'id': self.order.id,
+                'customer_name': self.order.customer_name,
+                'total_amount': self.order.total_amount,
+            } if self.order else None,
+        }
+
+
+class Review(db.Model):
+    """Product reviews and ratings."""
+    __tablename__ = 'reviews'
+
+    id = db.Column(db.Integer, primary_key=True)
+    product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
+    username = db.Column(db.String(255), nullable=False)
+    rating = db.Column(db.Integer, nullable=False)  # 1-5
+    title = db.Column(db.String(255), nullable=False)
+    body = db.Column(db.Text, nullable=False)
+    verified_purchase = db.Column(db.Boolean, default=False)
+    helpful_count = db.Column(db.Integer, default=0)
+    images = db.Column(db.JSON, default=list)  # Array of image URLs
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    product = db.relationship('Product', backref='reviews')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'product_id': self.product_id,
+            'user_id': self.user_id,
+            'username': self.username,
+            'rating': self.rating,
+            'title': self.title,
+            'body': self.body,
+            'verified_purchase': self.verified_purchase,
+            'helpful_count': self.helpful_count,
+            'images': self.images or [],
+            'created_at': self.created_at.isoformat(),
+        }
+
+
+class ContactMessage(db.Model):
+    """Contact Us messages."""
+    __tablename__ = 'contact_messages'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(255), nullable=False)
+    email = db.Column(db.String(255), nullable=False)
+    subject = db.Column(db.String(255), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    is_read = db.Column(db.Boolean, default=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'email': self.email,
+            'subject': self.subject,
+            'message': self.message,
+            'is_read': self.is_read,
+            'created_at': self.created_at.isoformat(),
         }
 
 class OrderItem(db.Model):

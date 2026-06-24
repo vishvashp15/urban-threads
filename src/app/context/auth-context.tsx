@@ -22,7 +22,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  signup: (username: string, email: string, password: string, firstName?: string, lastName?: string) => Promise<void>;
+  signup: (username: string, email: string, password: string, firstName?: string, lastName?: string, mobile?: string) => Promise<void>;
   logout: () => void;
   updateProfile: (updates: Partial<User>) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
@@ -51,23 +51,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadUserProfile = async (authToken: string) => {
     try {
       const response = await fetch(`${API_BASE}/api/auth/profile`, {
-        headers: {
-          Authorization: `Bearer ${authToken}`,
-        },
+        headers: { Authorization: `Bearer ${authToken}` },
       });
-
       if (response.ok) {
         const data = await response.json();
         setUser(data.data);
       } else {
-        // Token invalid
         localStorage.removeItem("auth_token");
         setToken(null);
       }
-    } catch (error) {
-      console.error("Failed to load profile:", error);
-      localStorage.removeItem("auth_token");
-      setToken(null);
+    } catch {
+      // Backend down — keep token, don't force logout
+      console.warn("Backend unreachable, skipping profile load.");
     } finally {
       setLoading(false);
     }
@@ -100,7 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     email: string,
     password: string,
     firstName?: string,
-    lastName?: string
+    lastName?: string,
+    mobile?: string
   ) => {
     try {
       const response = await fetch(`${API_BASE}/api/auth/signup`, {
@@ -112,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           password,
           first_name: firstName,
           last_name: lastName,
+          phone: mobile,
         }),
       });
 
